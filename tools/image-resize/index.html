@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线图片改尺寸 - 按像素或比例缩放 | 在线工具箱</title>
+<meta name="description" content="免费在线图片尺寸修改工具，按宽度、高度或百分比缩放图片，浏览器本地处理，不上传。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线图片改尺寸</h1>
+  <p class="lead">输入新的宽高，或按比例缩放，本地处理并下载。</p>
+  <div class="tool-card">
+<div class="row"><input type="file" id="file" accept="image/*" onchange="load()"></div>
+    <div class="row"><label>宽(px)<input type="number" id="w" min="1"></label><label>高(px)<input type="number" id="h" min="1"></label><label><input type="checkbox" id="lock" checked style="width:auto"> 保持比例</label></div>
+    <div id="info" class="result"></div>
+    <button class="btn" onclick="resize()">缩放并下载</button>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成，图片不会上传。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+var img=null;
+function load(){var f=document.getElementById('file').files[0];if(!f){return;}var r=new FileReader();r.onload=function(){img=new Image();img.onload=function(){document.getElementById('w').value=img.width;document.getElementById('h').value=img.height;document.getElementById('info').textContent=f.name+'  原图 '+img.width+'x'+img.height;};img.src=r.result;};r.readAsDataURL(f);}
+function resize(){
+  if(!img){document.getElementById('info').textContent='请先选择图片';return;}
+  var w=parseInt(document.getElementById('w').value)||img.width;
+  var h=parseInt(document.getElementById('h').value)||img.height;
+  if(document.getElementById('lock').checked){h=Math.round(w*img.height/img.width);document.getElementById('h').value=h;}
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='resized.jpg';a.click();},'image/jpeg',0.92);
+}
+</script>
+</body>
+</html>

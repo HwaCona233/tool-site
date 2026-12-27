@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线文本去重 - 按行删除重复内容 | 在线工具箱</title>
+<meta name="description" content="免费在线文本去重工具，按行去重并保留原有顺序，适合处理账号、名单、链接等重复文本。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线文本去重</h1>
+  <p class="lead">按行去重，保留第一次出现的顺序。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder="每行一条内容..."></textarea>
+    <button class="btn" onclick="run()">去重</button>
+    <button class="btn ghost" onclick="run(true)">去重并排序</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function run(sort){
+  var lines=document.getElementById('in').value.split('\n');
+  var seen={},res=[];
+  for(var i=0;i<lines.length;i++){var key=lines[i].trim();if(key===''&&lines[i]==='')continue;if(!seen[key]){seen[key]=1;res.push(lines[i]);}}
+  if(sort)res.sort();
+  document.getElementById('out').className='result';
+  document.getElementById('out').textContent=res.join('\n');
+}
+</script>
+</body>
+</html>

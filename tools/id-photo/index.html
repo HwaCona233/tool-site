@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线证件照裁剪 - 一寸二寸照片尺寸 | 在线工具箱</title>
+<meta name="description" content="免费在线证件照裁剪工具，按一寸、二寸等标准尺寸自动居中裁剪并输出，浏览器本地处理，不上传。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线证件照裁剪</h1>
+  <p class="lead">上传照片，选择证件照规格，自动按比例居中裁剪并下载。</p>
+  <div class="tool-card">
+<div class="row"><input type="file" id="file" accept="image/*" onchange="load()"><label>规格<select id="size">
+      <option value="295x413">一寸 295×413</option>
+      <option value="413x579">二寸 413×579</option>
+      <option value="260x378">小一寸 260×378</option>
+      <option value="390x567">大一寸 390×567</option>
+      <option value="413x531">小二寸 413×531</option>
+      <option value="358x441">身份证 358×441</option>
+    </select></label></div>
+    <div id="info" class="result"></div>
+    <button class="btn" onclick="make()">裁剪并下载</button>
+    <div class="faq"><p style="font-size:13px;color:#6b7280;margin-top:12px">说明：本工具只做裁剪和尺寸调整，不做自动抠图换底色。换底色请使用纯色背景拍摄，或用手机自带的证件照功能。</p></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成，图片不会上传。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+var img=null;
+function load(){var f=document.getElementById('file').files[0];if(!f){return;}var r=new FileReader();r.onload=function(){img=new Image();img.onload=function(){document.getElementById('info').textContent=f.name+'  '+img.width+'x'+img.height;};img.src=r.result;};r.readAsDataURL(f);}
+function make(){
+  if(!img){document.getElementById('info').textContent='请先选择图片';return;}
+  var s=document.getElementById('size').value.split('x');
+  var tw=parseInt(s[0]),th=parseInt(s[1]);
+  var scale=Math.max(tw/img.width,th/img.height);
+  var sw=tw/scale,sh=th/scale;
+  var sx=(img.width-sw)/2,sy=(img.height-sh)/2;
+  var c=document.createElement('canvas');c.width=tw;c.height=th;
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,tw,th);
+  x.drawImage(img,sx,sy,sw,sh,0,0,tw,th);
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='id-photo-'+tw+'x'+th+'.jpg';a.click();},'image/jpeg',0.95);
+}
+</script>
+</body>
+</html>

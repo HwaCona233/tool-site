@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线进制转换 - 二进制、八进制、十进制、十六进制 | 在线工具箱</title>
+<meta name="description" content="免费在线进制转换工具，支持二进制、八进制、十进制、十六进制互转。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线进制转换</h1>
+  <p class="lead">输入数字和进制，转换为其他进制。</p>
+  <div class="tool-card">
+<div class="row"><input id="val" placeholder="输入数字" value="255"><label>从<select id="from"><option value="10">十进制</option><option value="2">二进制</option><option value="8">八进制</option><option value="16">十六进制</option></select></label><label>到<select id="to"><option value="2">二进制</option><option value="8">八进制</option><option value="10">十进制</option><option value="16">十六进制</option></select></label></div>
+    <button class="btn" onclick="run()">转换</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+var names={'2':'二进制','8':'八进制','10':'十进制','16':'十六进制'};
+function run(){
+  var v=document.getElementById('val').value.trim(),f=document.getElementById('from').value,t=document.getElementById('to').value;
+  var n=parseInt(v,f);
+  var o=document.getElementById('out');
+  if(isNaN(n)){o.className='result error';o.textContent='输入的不是合法的 '+names[f]+' 数字';return;}
+  o.className='result';o.textContent='十进制: '+n+'\n二进制: '+n.toString(2)+'\n八进制: '+n.toString(8)+'\n十六进制: '+n.toString(16).toUpperCase();
+}
+</script>
+</body>
+</html>

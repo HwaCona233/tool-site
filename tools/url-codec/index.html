@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线 URL 编码解码 - encodeURIComponent | 在线工具箱</title>
+<meta name="description" content="免费在线 URL 编码和解码工具，支持中文和特殊字符，纯浏览器处理。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线 URL 编码解码</h1>
+  <p class="lead">输入文本或 URL，进行 encodeURIComponent / decodeURIComponent 转换。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder="输入文本或 URL..."></textarea>
+    <button class="btn" onclick="enc()">编码</button>
+    <button class="btn ghost" onclick="dec()">解码</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function enc(){var v=document.getElementById('in').value;document.getElementById('out').className='result';document.getElementById('out').textContent=encodeURIComponent(v);}
+function dec(){var v=document.getElementById('in').value.trim();var o=document.getElementById('out');try{o.className='result';o.textContent=decodeURIComponent(v);}catch(e){o.className='result error';o.textContent='解码失败：不是合法的 URL 编码';}}
+</script>
+</body>
+</html>

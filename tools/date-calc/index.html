@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线日期计算器 - 计算两个日期相差天数 | 在线工具箱</title>
+<meta name="description" content="免费在线日期计算器，计算两个日期之间相差多少天、多少个月，支持是否包含起始日。纯浏览器计算。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线日期计算</h1>
+  <p class="lead">选择两个日期，计算它们相差的天数和月数。</p>
+  <div class="tool-card">
+<div class="row">
+      <label>开始日期<input type="date" id="d1"></label>
+      <label>结束日期<input type="date" id="d2"></label>
+    </div>
+    <button class="btn" onclick="calc()">计算</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function calc() {
+  var a = document.getElementById('d1').value, b = document.getElementById('d2').value;
+  var out = document.getElementById('out');
+  if (!a || !b) { out.className = 'result error'; out.textContent = '请选择两个日期'; return; }
+  var d1 = new Date(a), d2 = new Date(b);
+  var days = Math.round((d2 - d1) / 86400000);
+  var abs = Math.abs(days);
+  var years = Math.floor(abs / 365);
+  var months = Math.floor((abs % 365) / 30);
+  out.className = 'result';
+  out.textContent = '相差 ' + abs + ' 天' + (days < 0 ? '（结束日期早于开始日期）' : '') + '\n约 ' + years + ' 年 ' + months + ' 个月';
+}
+calc();
+</script>
+</body>
+</html>

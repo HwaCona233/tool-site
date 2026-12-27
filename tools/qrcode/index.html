@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线二维码生成器 - 免费生成二维码 | 在线工具箱</title>
+<meta name="description" content="免费在线二维码生成工具，输入文本或网址生成二维码图片，支持调整尺寸，纯前端生成，不上传数据。">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/vendor/qrcode.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线二维码生成</h1>
+  <p class="lead">输入文本或网址，生成二维码并下载图片。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder="输入文本或网址，例如 https://example.com"></textarea>
+    <div class="row"><label>尺寸(px)<input type="number" id="size" value="300" min="120" max="1000"></label></div>
+    <button class="btn" onclick="make()">生成二维码</button>
+    <div id="box" class="result"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function make(){
+  var v=document.getElementById('in').value;
+  var size=parseInt(document.getElementById('size').value)||300;
+  var box=document.getElementById('box');
+  box.innerHTML='';
+  if(!v){box.className='result error';box.textContent='请输入内容';return;}
+  var qr=qrcode(0,'M');
+  qr.addData(v);
+  qr.make();
+  box.className='result';
+  box.innerHTML=qr.createImgTag(size,8);
+  var img=box.querySelector('img');
+  var a=document.createElement('a');
+  a.href=img.src;a.download='qrcode.png';a.textContent='下载二维码';
+  a.className='btn';a.style.display='inline-block';a.style.marginTop='10px';
+  box.appendChild(document.createElement('br'));box.appendChild(a);
+}
+</script>
+</body>
+</html>

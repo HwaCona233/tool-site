@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线颜色转换 - HEX 与 RGB 互转 | 在线工具箱</title>
+<meta name="description" content="免费在线颜色转换工具，HEX 颜色码与 RGB 互转，实时预览颜色。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线颜色转换</h1>
+  <p class="lead">输入 HEX 或 RGB，查看转换结果和颜色预览。</p>
+  <div class="tool-card">
+<div class="row"><input id="hex" placeholder="#2563eb" value="#2563eb" oninput="fromHex()"><input type="color" id="picker" value="#2563eb" oninput="fromPicker()"></div>
+    <div class="result" id="out"></div>
+    <div id="preview" style="height:60px;border-radius:8px;margin-top:10px;border:1px solid #e5e7eb"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function fromPicker(){document.getElementById('hex').value=document.getElementById('picker').value;fromHex();}
+function fromHex(){
+  var h=document.getElementById('hex').value.trim();
+  if(!/^#?[0-9a-fA-F]{6}$/.test(h)){document.getElementById('out').textContent='请输入 6 位 HEX，如 #2563eb';return;}
+  if(h.charAt(0)!=='#')h='#'+h;
+  var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);
+  document.getElementById('picker').value=h;
+  document.getElementById('out').className='result';
+  document.getElementById('out').textContent='HEX: '+h.toUpperCase()+'\nRGB: rgb('+r+', '+g+', '+b+')';
+  document.getElementById('preview').style.background=h;
+}
+fromHex();
+</script>
+</body>
+</html>

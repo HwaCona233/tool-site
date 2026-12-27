@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线时间戳转换 - Unix 时间戳与日期互转 | 在线工具箱</title>
+<meta name="description" content="免费在线时间戳转换工具，Unix 时间戳与日期时间互转，支持秒和毫秒，显示当前时间戳，纯浏览器计算。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线时间戳转换</h1>
+  <p class="lead">Unix 时间戳与北京时间互转，支持秒和毫秒。</p>
+  <div class="tool-card">
+<div class="row"><label>当前时间戳（秒）<input id="nows" readonly></label><label>当前时间<input id="nowd" readonly></label></div>
+    <h2>时间戳转日期</h2>
+    <div class="row"><input id="ts" placeholder="输入时间戳，如 1700000000"><select id="unit"><option value="1">秒</option><option value="1000">毫秒</option></select></div>
+    <button class="btn" onclick="fromTs()">转换</button>
+    <h2>日期转时间戳</h2>
+    <div class="row"><input type="datetime-local" id="dt"></div>
+    <button class="btn ghost" onclick="fromDt()">转换</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function pad(n){return n<10?'0'+n:''+n;}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+function refresh(){var d=new Date();document.getElementById('nows').value=Math.floor(d.getTime()/1000);document.getElementById('nowd').value=fmt(d);}
+function fromTs(){var v=document.getElementById('ts').value.trim();var u=parseInt(document.getElementById('unit').value);if(!v){return;}var d=new Date(parseInt(v)*u);document.getElementById('out').className='result';document.getElementById('out').textContent=(isNaN(d)?'无效时间戳':fmt(d));}
+function fromDt(){var v=document.getElementById('dt').value;if(!v){return;}var d=new Date(v);document.getElementById('out').className='result';document.getElementById('out').textContent='秒: '+Math.floor(d.getTime()/1000)+'  毫秒: '+d.getTime();}
+refresh();setInterval(refresh,1000);
+</script>
+</body>
+</html>

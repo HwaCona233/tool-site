@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线随机密码生成器 - 强密码一键生成 | 在线工具箱</title>
+<meta name="description" content="免费在线密码生成器，可设置长度和字符类型，使用浏览器加密级随机数生成强密码。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线随机密码生成器</h1>
+  <p class="lead">选择长度和字符类型，生成强密码。使用浏览器 crypto 随机数。</p>
+  <div class="tool-card">
+<div class="row"><label>长度<input type="number" id="len" value="16" min="4" max="64"></label>
+      <label><input type="checkbox" id="upper" checked style="width:auto"> 大写字母</label>
+      <label><input type="checkbox" id="lower" checked style="width:auto"> 小写字母</label>
+      <label><input type="checkbox" id="num" checked style="width:auto"> 数字</label>
+      <label><input type="checkbox" id="sym" style="width:auto"> 符号</label></div>
+    <button class="btn" onclick="gen()">生成密码</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function gen(){
+  var len=parseInt(document.getElementById('len').value)||16;
+  var sets='';
+  if(document.getElementById('upper').checked) sets+='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  if(document.getElementById('lower').checked) sets+='abcdefghijkmnpqrstuvwxyz';
+  if(document.getElementById('num').checked) sets+='23456789';
+  if(document.getElementById('sym').checked) sets+='!@#$%^&*()-_=+[]{}';
+  var out=document.getElementById('out');
+  if(!sets){out.className='result error';out.textContent='至少选择一种字符类型';return;}
+  var arr=new Uint32Array(len);crypto.getRandomValues(arr);
+  var s='';for(var i=0;i<len;i++){s+=sets[arr[i]%sets.length];}
+  out.className='result';out.textContent=s;
+}
+gen();
+</script>
+</body>
+</html>

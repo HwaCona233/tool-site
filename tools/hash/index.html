@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线哈希计算 - SHA-256 / SHA-1 | 在线工具箱</title>
+<meta name="description" content="免费在线哈希计算工具，支持 SHA-256、SHA-1、SHA-384、SHA-512 文本哈希计算，纯浏览器处理。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线哈希计算</h1>
+  <p class="lead">输入文本，计算 SHA 系列哈希值。全部在浏览器本地计算。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder="输入要计算哈希的文本..."></textarea>
+    <div class="row"><select id="alg"><option>SHA-256</option><option>SHA-1</option><option>SHA-384</option><option>SHA-512</option></select></div>
+    <button class="btn" onclick="run()">计算</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+async function run(){
+  var v=document.getElementById('in').value;
+  var alg=document.getElementById('alg').value;
+  var o=document.getElementById('out');
+  if(!v){o.textContent='请输入文本';return;}
+  var buf=await crypto.subtle.digest(alg,new TextEncoder().encode(v));
+  var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  o.className='result';o.textContent=hex;
+}
+</script>
+</body>
+</html>

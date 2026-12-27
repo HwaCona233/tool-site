@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线图片加水印 - 文字水印 | 在线工具箱</title>
+<meta name="description" content="免费在线图片加水印工具，添加文字水印，可调整位置、颜色和透明度，浏览器本地处理。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线图片加水印</h1>
+  <p class="lead">上传图片，输入水印文字，选择位置，本地处理并下载。</p>
+  <div class="tool-card">
+<div class="row"><input type="file" id="file" accept="image/*" onchange="load()"></div>
+    <div class="row"><label>水印文字<input id="text" value="示例水印"></label><label>位置<select id="pos"><option value="br">右下角</option><option value="center">居中</option><option value="tile">平铺</option></select></label><label>字号<input type="number" id="fs" value="36" min="10" max="120"></label></div>
+    <div class="row"><label>透明度<input type="range" id="op" min="10" max="100" value="50"></label></div>
+    <div id="info" class="result"></div>
+    <button class="btn" onclick="apply()">加水印并下载</button>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成，图片不会上传。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+var img=null;
+function load(){var f=document.getElementById('file').files[0];if(!f){return;}var r=new FileReader();r.onload=function(){img=new Image();img.onload=function(){document.getElementById('info').textContent=f.name+' '+img.width+'x'+img.height;};img.src=r.result;};r.readAsDataURL(f);}
+function apply(){
+  if(!img){document.getElementById('info').textContent='请先选择图片';return;}
+  var text=document.getElementById('text').value||'水印';
+  var pos=document.getElementById('pos').value;
+  var fs=parseInt(document.getElementById('fs').value)||36;
+  var op=parseInt(document.getElementById('op').value)/100;
+  var c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  var x=c.getContext('2d');x.drawImage(img,0,0);
+  x.font='bold '+fs+'px sans-serif';x.fillStyle='rgba(255,255,255,'+op+')';x.strokeStyle='rgba(0,0,0,0.3)';x.lineWidth=2;
+  x.textBaseline='bottom';
+  if(pos==='br'){x.textAlign='right';x.fillText(text,c.width-fs,c.height-fs);x.strokeText(text,c.width-fs,c.height-fs);}
+  if(pos==='center'){x.textAlign='center';x.fillText(text,c.width/2,c.height/2);x.strokeText(text,c.width/2,c.height/2);}
+  if(pos==='tile'){x.textAlign='center';x.save();x.translate(c.width/2,c.height/2);x.rotate(-Math.PI/6);for(var y=-c.height;y<c.height;y+=fs*3){for(var xx=-c.width;xx<c.width;xx+=fs*8){x.fillText(text,xx,y);x.strokeText(text,xx,y);}}x.restore();}
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='watermark.jpg';a.click();},'image/jpeg',0.92);
+}
+</script>
+</body>
+</html>

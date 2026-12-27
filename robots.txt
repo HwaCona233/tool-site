@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hwacona233.github.io/tool-site/sitemap.xml

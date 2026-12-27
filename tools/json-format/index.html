@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在线 JSON 格式化与压缩 - 校验语法 | 在线工具箱</title>
+<meta name="description" content="免费在线 JSON 格式化工具，支持美化、压缩和语法校验，错误会提示具体位置。纯前端处理，数据不上传。">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>在线 JSON 格式化</h1>
+  <p class="lead">粘贴 JSON，点击格式化或压缩，语法错误会给出提示。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder='在这里粘贴 JSON，例如 {"name":"test","age":18}'></textarea>
+    <button class="btn" onclick="fmt(false)">格式化</button>
+    <button class="btn ghost" onclick="fmt(true)">压缩</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有计算都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function fmt(min) {
+  var v = document.getElementById('in').value.trim();
+  var out = document.getElementById('out');
+  if (!v) { out.className = 'result error'; out.textContent = '请输入 JSON'; return; }
+  try {
+    var obj = JSON.parse(v);
+    out.className = 'result';
+    out.textContent = min ? JSON.stringify(obj) : JSON.stringify(obj, null, 2);
+  } catch (e) {
+    out.className = 'result error';
+    out.textContent = '语法错误：' + e.message;
+  }
+}
+</script>
+</body>
+</html>
