@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>房贷计算器 - 等额本息/等额本金 | 在线工具箱</title>
+<meta name="description" content="免费在线房贷计算器，支持等额本息和等额本金两种还款方式，计算月供、总利息。">
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>房贷计算器</h1>
+  <p class="lead">输入贷款金额、年利率、年限，计算月供和总利息。</p>
+  <div class="tool-card">
+<div class="row"><label>贷款金额(万元)<input type="number" id="amt" value="100"></label><label>年利率(%)<input type="number" id="rate" value="3.1" step="0.01"></label><label>年限(年)<input type="number" id="years" value="30"></label></div>
+    <div class="row"><label>还款方式<select id="way"><option value="benxi">等额本息</option><option value="benjin">等额本金</option></select></label></div>
+    <button class="btn" onclick="run()">计算</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function run(){
+  var p=parseFloat(document.getElementById('amt').value)*10000;
+  var r=parseFloat(document.getElementById('rate').value)/100/12;
+  var n=parseFloat(document.getElementById('years').value)*12;
+  var way=document.getElementById('way').value;
+  var o=document.getElementById('out');
+  if(!p||!r||!n){o.className='result error';o.textContent='请填写完整';return;}
+  if(way==='benxi'){
+    var m=p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+    o.textContent='每月月供: '+m.toFixed(2)+' 元\n总利息: '+(m*n-p).toFixed(2)+' 元\n还款总额: '+(m*n).toFixed(2)+' 元';
+  }else{
+    var first=p/n+p*r;
+    var totalPay=0;
+    for(var i=0;i<n;i++){totalPay+=p/n+(p-p*i/n)*r;}
+    o.textContent='首月月供: '+first.toFixed(2)+' 元\n每月递减: '+(p/n*r).toFixed(2)+' 元\n总利息: '+(totalPay-p).toFixed(2)+' 元';
+  }
+}
+</script>
+</body>
+</html>

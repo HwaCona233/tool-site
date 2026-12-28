@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维码识别/解码 - 上传图片读二维码 | 在线工具箱</title>
+<meta name="description" content="免费在线二维码识别工具，上传图片自动识别二维码内容，全部在浏览器本地处理，不上传图片。">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/vendor/jsQR.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>二维码识别</h1>
+  <p class="lead">上传二维码图片，自动读出里面的内容。支持从相册截图识别。</p>
+  <div class="tool-card">
+<div class="row"><input type="file" id="file" accept="image/*" onchange="scan()"></div>
+    <div class="result" id="out"></div>
+    <div id="preview"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function scan(){
+  var f=document.getElementById('file').files[0];
+  if(!f){return;}
+  var out=document.getElementById('out');
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+      var x=c.getContext('2d');x.drawImage(img,0,0);
+      var data=x.getImageData(0,0,c.width,c.height);
+      var code=jsQR(data.data,c.width,c.height);
+      if(code){out.className='result';out.textContent='识别结果：\n'+code.data;}
+      else{out.className='result error';out.textContent='没识别到二维码，换一张更清晰、更正的图试试。';}
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+</script>
+</body>
+</html>

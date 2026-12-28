@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉字转拼音 - 带声调/首字母 | 在线工具箱</title>
+<meta name="description" content="免费在线汉字转拼音工具，支持全拼、带声调、首字母，适合学生、家长和文案使用。">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/vendor/pinyin-pro.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>汉字转拼音</h1>
+  <p class="lead">输入中文，转成拼音（支持声调和首字母）。</p>
+  <div class="tool-card">
+<textarea id="in" placeholder="输入中文，例如：今天天气很好"></textarea>
+    <div class="row"><label>输出<select id="mode"><option value="full">全拼</option><option value="tone">带声调</option><option value="first">首字母</option></select></label></div>
+    <button class="btn" onclick="run()">转换</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function run(){
+  var v=document.getElementById('in').value;
+  var mode=document.getElementById('mode').value;
+  var o=document.getElementById('out');
+  if(!v){o.textContent='请输入中文';return;}
+  if(mode==='tone'){o.textContent=pinyinPro.pinyin(v,{toneType:'symbol'});}
+  else if(mode==='first'){o.textContent=pinyinPro.pinyin(v,{pattern:'first',toneType:'none'});}
+  else{o.textContent=pinyinPro.pinyin(v,{toneType:'none'});}
+}
+</script>
+</body>
+</html>

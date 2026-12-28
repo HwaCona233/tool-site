@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI 计算器 - 身体质量指数 | 在线工具箱</title>
+<meta name="description" content="免费在线 BMI 计算器，输入身高体重计算身体质量指数，判断偏瘦、正常、超重、肥胖。">
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="../../">在线工具箱</a>
+  <nav><a href="../../">首页</a></nav>
+</header>
+<main class="container">
+  <h1>BMI 计算器</h1>
+  <p class="lead">输入身高和体重，计算 BMI 和体型分类。</p>
+  <div class="tool-card">
+<div class="row"><label>身高(cm)<input type="number" id="h" value="170"></label><label>体重(kg)<input type="number" id="w" value="65"></label></div>
+    <button class="btn" onclick="run()">计算</button>
+    <div class="result" id="out"></div>
+  </div>
+  <section class="faq">
+    <h2>常见问题</h2>
+    <p><strong>数据会上传吗？</strong>不会。所有处理都在你的浏览器本地完成。</p>
+    <p><strong>需要注册登录吗？</strong>不需要，打开即用，完全免费。</p>
+  </section>
+</main>
+<footer>在线工具箱 · 纯前端工具</footer>
+<script>
+function run(){
+  var h=parseFloat(document.getElementById('h').value)/100;
+  var w=parseFloat(document.getElementById('w').value);
+  var o=document.getElementById('out');
+  if(!h||!w){o.className='result error';o.textContent='请输入身高和体重';return;}
+  var bmi=w/(h*h);
+  var cat=bmi<18.5?'偏瘦':(bmi<24?'正常':(bmi<28?'超重':'肥胖'));
+  o.className='result';
+  o.textContent='BMI: '+bmi.toFixed(1)+'\n体型: '+cat+'\n（中国成人标准：18.5-23.9 正常）';
+}
+</script>
+</body>
+</html>
