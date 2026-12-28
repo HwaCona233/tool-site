@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>坦克工厂</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237a5cff'/></svg>">
+  <style>
+/* ============ 基础 ============ */
+/* 主题变量：默认（无 data-theme 时）与 [data-theme="dark"] 为暗色，[data-theme="light"] 为亮色 */
+:root,
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg-soft: #171a21;
+  --card: #1c2029;
+  --card-2: #232834;
+  --line: #2c3240;
+  --text: #e8ebf2;
+  --text-dim: #9aa3b2;
+  --accent: #7a5cff;
+  --accent-2: #ff5c8a;
+  --ok: #34c07e;
+  --radius: 14px;
+  --shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  --bg-grad-a: rgba(122, 92, 255, .16);
+  --bg-grad-b: rgba(255, 92, 138, .10);
+  --checker-a: #262b35;
+  --checker-b: #1b1f28;
+  --stage-hint-bg: rgba(15, 17, 21, .45);
+  --float-bg: #000;
+  --ce-bg: #14161c;
+  --ce-grid: rgba(255, 255, 255, .06);
+  --ce-diag: rgba(255, 255, 255, .18);
+  --ce-hist: rgba(232, 235, 242, .55);
+  --ce-curve: #e8ebf2;
+  --ce-r: #ff5c6a;
+  --ce-g: #5cff8a;
+  --ce-b: #5caaff;
+  --ce-point: rgba(255, 255, 255, .65);
+  --theme-icon-sun: block;
+  --theme-icon-moon: none;
+}
+
+[data-theme="light"] {
+  --bg: #f4f5fa;
+  --bg-soft: #eaecf3;
+  --card: #ffffff;
+  --card-2: #f0f2f8;
+  --line: #d9dde7;
+  --text: #1b1e28;
+  --text-dim: #5d6575;
+  --accent: #6a48ff;
+  --accent-2: #e2447c;
+  --ok: #1e9e63;
+  --shadow: 0 8px 30px rgba(20, 24, 40, .10);
+  --bg-grad-a: rgba(106, 72, 255, .10);
+  --bg-grad-b: rgba(226, 68, 124, .06);
+  --checker-a: #e3e6ee;
+  --checker-b: #f9fafd;
+  --stage-hint-bg: rgba(255, 255, 255, .6);
+  --float-bg: #fff;
+  --ce-bg: #fbfcff;
+  --ce-grid: rgba(0, 0, 0, .07);
+  --ce-diag: rgba(0, 0, 0, .18);
+  --ce-hist: rgba(27, 30, 40, .45);
+  --ce-curve: #1b1e28;
+  --ce-r: #d81f3c;
+  --ce-g: #0e9f58;
+  --ce-b: #2563eb;
+  --ce-point: rgba(0, 0, 0, .55);
+  --theme-icon-sun: none;
+  --theme-icon-moon: block;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, var(--bg-grad-a), transparent 60%),
+    radial-gradient(1000px 500px at -10% 110%, var(--bg-grad-b), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.55;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* ============ 头部 ============ */
+.app-header {
+  padding: 28px 24px 8px;
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: .5px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 主题切换按钮 */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text-dim);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.theme-icon { display: block; }
+.theme-icon-sun { display: var(--theme-icon-sun); }
+.theme-icon-moon { display: var(--theme-icon-moon); }
+
+/* ============ Tabs ============ */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 26px 16px 8px;
+}
+
+.tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.tab:hover { color: var(--text); border-color: #3a4150; }
+
+.tab.active {
+  background: linear-gradient(90deg, var(--accent), #9a7cff);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(122, 92, 255, .35);
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============ 布局 ============ */
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+}
+
+.grid.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid.two-col { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.card h2.mt { margin-top: 26px; }
+
+/* ============ 上传区 ============ */
+.upload-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 170px;
+  border: 2px dashed #3a4150;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color .18s, background .18s;
+  padding: 12px;
+}
+
+.dropzone.wide { min-height: 220px; }
+
+.dropzone:hover, .dropzone.dragover {
+  border-color: var(--accent);
+  background: rgba(122, 92, 255, .08);
+}
+
+.dz-title { font-weight: 700; font-size: 15px; }
+.dz-hint { color: var(--text-dim); font-size: 13px; }
+
+.dz-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #000;
+}
+
+.dropzone.has-img .dz-icon,
+.dropzone.has-img .dz-title,
+.dropzone.has-img .dz-hint { display: none; }
+
+.note {
+  color: var(--text-dim);
+  font-size: 12.5px;
+  margin: 12px 0 0;
+}
+
+/* ============ 参数面板 ============ */
+.params { display: flex; flex-direction: column; gap: 13px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field > span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.field output { color: var(--accent); font-weight: 700; }
+
+.field select {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.field.checkbox {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type="color"] {
+  width: 38px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px;
+}
+
+/* ============ 按钮 ============ */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .16s ease;
+}
+
+.btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn.primary {
+  background: linear-gradient(90deg, var(--accent), #9a7cff);
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) { box-shadow: 0 4px 18px rgba(122, 92, 255, .4); }
+
+.btn.secondary { width: 100%; }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.actions .btn { flex: 1; }
+
+/* ============ 预览 ============ */
+.bg-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.bg-btn {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .16s;
+}
+
+.bg-btn:hover { color: var(--text); }
+.bg-btn.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(122, 92, 255, .18);
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 300px;
+  max-height: 70vh;
+  background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.stage-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 14px;
+  background: var(--stage-hint-bg);
+  pointer-events: none;
+}
+
+/* ============ 页脚 ============ */
+footer {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  padding: 8px 16px 36px;
+}
+
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ============ 分离结果 ============ */
+.split-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 900px) {
+  .split-row { grid-template-columns: 1fr; }
+}
+
+.split-item { display: flex; flex-direction: column; gap: 8px; }
+
+.split-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+  padding: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.split-dl { width: 100%; }
+
+/* ============ 校正面板 ============ */
+.tone-box { margin-top: 14px; }
+
+.tone-toggle { width: 100%; }
+
+.tone-panel {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tone-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tone-label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.tone-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.tone-radio input { accent-color: var(--accent); }
+
+.tone-mode {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-btn {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tm-btn.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(122, 92, 255, .18);
+}
+
+.tone-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ============ 校正浮窗预览 ============ */
+.tone-float-preview {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 260px;
+  max-width: 40vw;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+  padding: 8px;
+}
+
+.tone-float-tag {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.tone-float-preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+  background: var(--float-bg);
+  border-radius: 6px;
+}
+
+.tone-channel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ch-btn {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ch-btn.active {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(122, 92, 255, .18);
+}
+
+#curveEditor {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  touch-action: none;
+  cursor: crosshair;
+  background: var(--ce-bg);
+}
+
+/* ============ 提示条 ============ */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: all .25s ease;
+  pointer-events: none;
+  z-index: 99;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: var(--accent-2); color: #ffb3c9; }
+
+</style>
+  <script>
+    /* 防闪烁：渲染前按系统偏好 / 上次选择设置主题 */
+    (function () {
+      try {
+        var t = localStorage.getItem('tank-factory-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1>坦克工厂</h1>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+        </svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="make" role="tab" aria-selected="true">制作</button>
+    <button class="tab" data-tab="reveal" role="tab" aria-selected="false">显形</button>
+  </nav>
+
+  <main>
+    <!-- ============ 制作 ============ -->
+    <section id="tab-make" class="tab-panel active">
+      <div class="grid two-col">
+        <div class="card">
+          <h2>选择图片</h2>
+          <div class="upload-row">
+            <label class="dropzone" data-role="w">
+              <input type="file" accept="image/*" hidden>
+              <span class="dz-title">表图</span>
+              <span class="dz-hint">亮背景显示</span>
+              <img class="dz-preview" alt="表图预览" hidden>
+            </label>
+            <label class="dropzone" data-role="b">
+              <input type="file" accept="image/*" hidden>
+              <span class="dz-title">里图</span>
+              <span class="dz-hint">暗背景显示</span>
+              <img class="dz-preview" alt="里图预览" hidden>
+            </label>
+          </div>
+
+          <h2 class="mt">参数</h2>
+          <div class="params">
+            <label class="field">
+              <span>模式</span>
+              <select id="mode">
+                <option value="color" selected>光棱坦克（彩色）</option>
+                <option value="grey">幻影坦克（灰度）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>表图亮度</span>
+              <input type="range" id="wlight" min="20" max="200" step="1" value="100">
+              <output for="wlight">100%</output>
+            </label>
+            <label class="field">
+              <span>里图亮度</span>
+              <input type="range" id="blight" min="20" max="200" step="1" value="100">
+              <output for="blight">100%</output>
+            </label>
+            <label class="field" id="wcolor-field">
+              <span>表图色彩</span>
+              <input type="range" id="wcolor" min="0" max="100" step="1" value="100">
+              <output for="wcolor">100%</output>
+            </label>
+            <label class="field" id="bcolor-field">
+              <span>里图色彩</span>
+              <input type="range" id="bcolor" min="0" max="100" step="1" value="100">
+              <output for="bcolor">100%</output>
+            </label>
+            <label class="field checkbox">
+              <span>棋盘格混合</span>
+              <input type="checkbox" id="checker">
+            </label>
+            <button class="btn secondary" id="swap">交换表图 / 里图</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>预览与导出</h2>
+          <div class="bg-switch" id="makeBg">
+            <button class="bg-btn active" data-bg="#ffffff" title="白色背景">白</button>
+            <button class="bg-btn" data-bg="#000000" title="黑色背景">黑</button>
+            <label class="bg-custom" title="自定义背景色">
+              <input type="color" id="makeCustomBg" value="#7a5cff">
+            </label>
+          </div>
+          <div class="stage">
+            <canvas id="makePreview" width="480" height="480"></canvas>
+            <div class="stage-hint" id="makeHint">上传两张图后自动生成</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="download" disabled>下载合成 PNG</button>
+            <button class="btn" id="downloadBg" disabled>导出当前背景效果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 显形 ============ -->
+    <section id="tab-reveal" class="tab-panel">
+      <div class="grid two-col">
+        <div class="card">
+          <h2>放入合成图</h2>
+          <label class="dropzone wide" data-role="reveal">
+            <input type="file" accept="image/*" hidden>
+            <span class="dz-title">合成图</span>
+            <span class="dz-hint">拖入或点击</span>
+            <img class="dz-preview" alt="合成图预览" hidden>
+          </label>
+          <p class="note">灰度幻影坦克分离无损；彩色光棱坦克里图精确、表图近似。</p>
+        </div>
+        <div class="card">
+          <h2>分离结果</h2>
+          <div class="split-row">
+            <div class="split-item">
+              <div class="split-tag">表图（白底）</div>
+              <div class="stage">
+                <canvas id="revealTable" width="480" height="480"></canvas>
+                <div class="stage-hint" id="revealTableHint">尚未分离</div>
+              </div>
+              <button class="btn primary split-dl" id="dlTable" disabled>下载表图</button>
+            </div>
+            <div class="split-item">
+              <div class="split-tag">里图（黑底）</div>
+              <div class="stage">
+                <canvas id="revealInner" width="480" height="480"></canvas>
+                <div class="stage-hint" id="revealInnerHint">尚未分离</div>
+              </div>
+              <button class="btn primary split-dl" id="dlInner" disabled>下载里图</button>
+            </div>
+          </div>
+
+          <div class="tone-box">
+            <button class="btn tone-toggle" id="toneToggle" disabled>校正（色阶 / 曲线）</button>
+            <div class="tone-panel" id="tonePanel" hidden>
+              <div class="tone-target">
+                <span class="tone-label">校正目标</span>
+                <label class="tone-radio"><input type="radio" name="toneTarget" value="table" checked> 表图</label>
+                <label class="tone-radio"><input type="radio" name="toneTarget" value="inner"> 里图</label>
+              </div>
+              <div class="tone-mode">
+                <button class="tm-btn active" data-mode="levels">色阶</button>
+                <button class="tm-btn" data-mode="curves">曲线</button>
+              </div>
+              <div class="tone-channel">
+                <span class="tone-label">通道</span>
+                <button class="ch-btn active" data-channel="rgb">RGB</button>
+                <button class="ch-btn" data-channel="r">红</button>
+                <button class="ch-btn" data-channel="g">绿</button>
+                <button class="ch-btn" data-channel="b">蓝</button>
+              </div>
+              <div class="tone-controls" id="toneLevels">
+                <label class="field">
+                  <span>黑场 <output for="lvInBlack">0</output></span>
+                  <input type="range" id="lvInBlack" min="0" max="255" step="1" value="0">
+                </label>
+                <label class="field">
+                  <span>白场 <output for="lvInWhite">255</output></span>
+                  <input type="range" id="lvInWhite" min="0" max="255" step="1" value="255">
+                </label>
+                <label class="field">
+                  <span>伽马 <output for="lvGamma">1.00</output></span>
+                  <input type="range" id="lvGamma" min="20" max="500" step="1" value="100">
+                </label>
+              </div>
+              <div class="tone-controls" id="toneCurves" hidden>
+                <canvas id="curveEditor" width="300" height="300"></canvas>
+                <p class="note">在直方图上拖动控制点调整曲线；点击曲线空白处添加控制点，双击删除。</p>
+              </div>
+              <div class="actions">
+                <button class="btn" id="toneReset">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="mt">背景色显形</h2>
+          <div class="bg-switch" id="revealBg">
+            <button class="bg-btn active" data-bg="#ffffff">白</button>
+            <button class="bg-btn" data-bg="#000000">黑</button>
+            <button class="bg-btn" data-bg="#4a7dff">蓝</button>
+            <label class="bg-custom" title="自定义背景色">
+              <input type="color" id="revealCustomBg" value="#ff8a3d">
+            </label>
+          </div>
+          <div class="stage">
+            <canvas id="revealPreview" width="480" height="480"></canvas>
+            <div class="stage-hint" id="revealHint">尚未载入</div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="revealDownload" disabled>下载当前背景效果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>算法参考 Nugine/mirage-tank（MIT）· 图片仅本地处理</p>
+  </footer>
+
+  <div class="tone-float-preview" id="toneFloat" hidden>
+    <div class="tone-float-tag" id="toneFloatTag">表图</div>
+    <canvas id="toneFloatCanvas"></canvas>
+  </div>
+
+  <script>
+/**
+ * mirage.js — 幻影坦克（灰度双图）核心算法 + 通用工具
+ *
+ * 算法移植自 Nugine/mirage-tank (MIT)：
+ *   a = clamp(255 - w + b, 0, 255)      alpha 编码两张图的亮度差
+ *   r = clamp(b / a * 255, 0, 255)      RGB 存储「里图 ÷ alpha」
+ * 白背景直通混合 out*a + 255*(1-a) = w → 看到表图；黑背景 = b → 看到里图。
+ *
+ * 输入输出均为 { width, height, data: Uint8ClampedArray }（浏览器里直接传 ImageData）。
+ * 支持 CommonJS 与浏览器全局两种环境，便于在 Node 中做数学验证。
+ */
+(function (global) {
+  'use strict';
+
+  /* ---------- 通用工具 ---------- */
+
+  /** 裁剪到 [0,255] */
+  function clamp255(x) {
+    return x < 0 ? 0 : (x > 255 ? 255 : x);
+  }
+
+  /** Rec.601 亮度（与 image crate to_luma 一致） */
+  function luma(r, g, b) {
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+
+  /** 单通道：把灰度图压进 RGB（调试图用） */
+  function greyToRgba(grey, alpha) {
+    return [grey, grey, grey, alpha];
+  }
+
+  /**
+   * 通用背景混合（PNG 直通模式）：result = src * a + bg * (1 - a)
+   * 用于「显形」：任意背景色下合成图呈现的画面。
+   * @param {{width:number,height:number,data:Uint8ClampedArray}} src
+   * @param {[number,number,number]} bg 背景 RGB，0-255
+   */
+  function composite(src, bg) {
+    const { width, height, data } = src;
+    const out = new Uint8ClampedArray(width * height * 4);
+    const [br, bgc, bb] = bg;
+    const n = width * height;
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const a = data[p + 3] / 255;
+      const ia = 1 - a;
+      out[p]     = data[p]     * a + br  * ia;
+      out[p + 1] = data[p + 1] * a + bgc * ia;
+      out[p + 2] = data[p + 2] * a + bb  * ia;
+      out[p + 3] = 255;
+    }
+    return { width, height, data: out };
+  }
+
+  /* ---------- 幻影坦克（灰度） ---------- */
+
+  /**
+   * 合成灰度幻影坦克图。
+   * @param {{width,height,data}} wImg 表图（亮背景显示）
+   * @param {{width,height,data}} bImg 里图（暗背景显示）
+   * @param {{wlight?:number, blight?:number, checkerboard?:boolean}} opts
+   *   wlight/blight：表/里图亮度系数（0-1，默认 1）
+   *   checkerboard：棋盘格模式 —— 偶数格里图替换为纯白、奇数格表图替换为纯黑，
+   *   用于 IM 明暗交界区那种局部背景。
+   */
+  function encodeGrey(wImg, bImg, opts) {
+    const { width, height } = wImg;
+    const wl = (opts && opts.wlight != null) ? opts.wlight : 1;
+    const bl = (opts && opts.blight != null) ? opts.blight : 1;
+    const cb = !!(opts && opts.checkerboard);
+    const wd = wImg.data, bd = bImg.data;
+    const out = new Uint8ClampedArray(width * height * 4);
+    const n = width * height;
+
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const x = i % width, y = (i / width) | 0;
+
+      let wr = wd[p], wg = wd[p + 1], wb = wd[p + 2];
+      let br = bd[p], bg = bd[p + 1], bb = bd[p + 2];
+
+      if (cb) {
+        if ((x + y) % 2 === 0) { br = bg = bb = 255; }   // 里图格 → 白
+        else { wr = wg = wb = 0; }                        // 表图格 → 黑
+      }
+
+      const wc = luma(wr, wg, wb) * wl;   // 0-255
+      const bc = luma(br, bg, bb) * bl;
+
+      let a = clamp255(255 - wc + bc);
+      let r = a === 0 ? 0 : clamp255((bc / a) * 255);
+
+      const q = p + 3;
+      out[p] = out[p + 1] = out[p + 2] = Math.round(r);
+      out[q] = Math.round(a);
+    }
+    return { width, height, data: out };
+  }
+
+  /* ---------- 分离（显形：从合成图还原两张图） ---------- */
+
+  /**
+   * 从合成图分离出两张图（像素级，数学可逆）。
+   * 对 PNG 直通混合：白底 = stored*a + 255*(1-a) = 表图，黑底 = stored*a = 里图。
+   * 幻影坦克（灰度）下两者精确还原（仅 8bit 量化误差）；
+   * 光棱坦克（彩色）下 inner 精确、table 为近似（alpha 单通道信息不足以编码彩色差值）。
+   * @param {{width,height,data}} src 合成图
+   * @returns {{table:{width,height,data}, inner:{width,height,data}}}
+   */
+  function separate(src) {
+    return {
+      table: composite(src, [255, 255, 255]),
+      inner: composite(src, [0, 0, 0]),
+    };
+  }
+
+  const api = { clamp255, luma, composite, separate, encodeGrey, greyToRgba };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.Mirage = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * prism.js — 光棱坦克（彩色双图）核心算法
+ *
+ * 算法移植自 Nugine/mirage-tank 的 colorful_output (MIT)：
+ * RGB 三通道独立编码，让彩色里图在暗背景精确显形、彩色表图在亮背景浮现：
+ *   wrgb[i] = 表图[i]/255 * wlight       brgb[i] = 里图[i]/255 * blight
+ *   wgrey = avg(wrgb);  bgrey = avg(brgb)
+ *   wrgb[i] = wrgb[i]*wcolor + wgrey*(1-wcolor)     表图饱和度向灰度收缩
+ *   brgb[i] = brgb[i]*bcolor + bgrey*(1-bcolor)     里图饱和度向灰度收缩
+ *   drgb[i] = 1 - wrgb[i] + brgb[i]
+ *   a = clamp(drgb·(0.2126,0.7152,0.0722), 下限 max(brgb), 上限 1)
+ *   out[i] = clamp(brgb[i]/a, 0, 1) * 255
+ * 黑背景混合 = brgb → 彩色里图；白背景 ≈ 表图（里图偏灰时最干净）。
+ *
+ * 输入输出均为 { width, height, data: Uint8ClampedArray }。
+ * 支持 CommonJS 与浏览器全局两种环境。
+ */
+(function (global) {
+  'use strict';
+
+  /**
+   * 合成彩色光棱坦克图。
+   * @param {{width,height,data}} wImg 表图（亮背景显示）
+   * @param {{width,height,data}} bImg 里图（暗背景显示）
+   * @param {{wlight?:number, blight?:number, wcolor?:number, bcolor?:number, checkerboard?:boolean}} opts
+   *   wlight/blight：表/里图亮度系数（默认 1）
+   *   wcolor/bcolor：表/里图色彩饱和度（0-1，默认 1；0 表示完全去色变纯灰）
+   */
+  function encodeColor(wImg, bImg, opts) {
+    const { width, height } = wImg;
+    const wl = (opts && opts.wlight != null) ? opts.wlight : 1;
+    const bl = (opts && opts.blight != null) ? opts.blight : 1;
+    const wc = (opts && opts.wcolor != null) ? opts.wcolor : 1;
+    const bc = (opts && opts.bcolor != null) ? opts.bcolor : 1;
+    const cb = !!(opts && opts.checkerboard);
+    const wd = wImg.data, bd = bImg.data;
+    const out = new Uint8ClampedArray(width * height * 4);
+    const n = width * height;
+
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const x = i % width, y = (i / width) | 0;
+
+      let wr = wd[p], wg = wd[p + 1], wb = wd[p + 2];
+      let br = bd[p], bg = bd[p + 1], bb = bd[p + 2];
+
+      if (cb) {
+        if ((x + y) % 2 === 0) { br = bg = bb = 255; }   // 里图格 → 白
+        else { wr = wg = wb = 0; }                        // 表图格 → 黑
+      }
+
+      // 归一化 + 亮度系数
+      let w0 = (wr / 255) * wl, w1 = (wg / 255) * wl, w2 = (wb / 255) * wl;
+      let b0 = (br / 255) * bl, b1 = (bg / 255) * bl, b2 = (bb / 255) * bl;
+
+      // 饱和度向灰度收缩
+      const wgrey = (w0 + w1 + w2) / 3;
+      const bgrey = (b0 + b1 + b2) / 3;
+      const iwc = 1 - wc, ibc = 1 - bc;
+      w0 = w0 * wc + wgrey * iwc;
+      w1 = w1 * wc + wgrey * iwc;
+      w2 = w2 * wc + wgrey * iwc;
+      b0 = b0 * bc + bgrey * ibc;
+      b1 = b1 * bc + bgrey * ibc;
+      b2 = b2 * bc + bgrey * ibc;
+
+      // alpha：亮度加权的明暗差，下限取 brgb 最大值防除零
+      let a = (1 - w0 + b0) * 0.2126
+            + (1 - w1 + b1) * 0.7152
+            + (1 - w2 + b2) * 0.0722;
+      const bmax = b0 > b1 ? (b0 > b2 ? b0 : b2) : (b1 > b2 ? b1 : b2);
+      if (bmax > a) a = bmax;
+      if (a > 1) a = 1;
+      else if (a < 0) a = 0;
+
+      const r = a === 0 ? 0 : (b0 / a > 1 ? 1 : b0 / a) * 255;
+      const g = a === 0 ? 0 : (b1 / a > 1 ? 1 : b1 / a) * 255;
+      const b = a === 0 ? 0 : (b2 / a > 1 ? 1 : b2 / a) * 255;
+
+      out[p] = Math.round(r);
+      out[p + 1] = Math.round(g);
+      out[p + 2] = Math.round(b);
+      out[p + 3] = Math.round(a * 255);
+    }
+    return { width, height, data: out };
+  }
+
+  /* ---------- 分离（光棱坦克：从合成图还原双图） ---------- */
+
+  /**
+   * 光棱坦克分离。黑底混合精确还原彩色里图（hidden）；
+   * 白底混合还原表图（visible）为近似——合成时表图越灰（wcolor 越低）越接近原图。
+   * @param {{width,height,data}} src 合成图
+   * @returns {{visible:{width,height,data}, hidden:{width,height,data}}}
+   */
+  function separate(src) {
+    const base = (typeof module !== 'undefined' && module.exports)
+      ? require('./mirage.js')
+      : global.Mirage;
+    const { table, inner } = base.separate(src);
+    return { visible: table, hidden: inner };
+  }
+
+  const api = { encodeColor, separate };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.Prism = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * tone.js — 色阶（Levels）/ 曲线（Curves）手动校正工具
+ *
+ * 用于显形分离后的手动精修：光棱坦克分离的里图可能被表图颜色侵入
+ * （合成时两张图约束重合），可通过色阶拉黑场、压通道色偏，或用
+ * 曲线微调各亮度段，把污染修正掉。
+ *
+ * 全部为纯函数，支持 CommonJS 与浏览器全局，便于 Node 验证。
+ */
+(function (global) {
+  'use strict';
+
+  function clamp(x, lo, hi) {
+    return x < lo ? lo : (x > hi ? hi : x);
+  }
+
+  /** 单通道亮度（Rec.601） */
+  function luma(r, g, b) {
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+
+  /**
+   * 色阶 LUT：out = ((in - inBlack)/(inWhite - inBlack))^(1/gamma)
+   *             * (outWhite - outBlack) + outBlack
+   * @param {{inBlack?:number, inWhite?:number, gamma?:number, outBlack?:number, outWhite?:number}} opts
+   *   取值范围 0-255（gamma 为比率，默认 1）
+   * @returns {Uint8Array} 256 项查找表
+   */
+  function buildLevelsLut(opts) {
+    const o = opts || {};
+    const inBlack = clamp(o.inBlack != null ? o.inBlack : 0, 0, 255);
+    const inWhite = clamp(o.inWhite != null ? o.inWhite : 255, 0, 255);
+    const gamma = Math.max(0.05, o.gamma != null ? o.gamma : 1);
+    const outBlack = clamp(o.outBlack != null ? o.outBlack : 0, 0, 255);
+    const outWhite = clamp(o.outWhite != null ? o.outWhite : 255, 0, 255);
+    const span = Math.max(1, inWhite - inBlack);
+    const outSpan = outWhite - outBlack;
+    const invGamma = 1 / gamma;
+    const lut = new Uint8Array(256);
+    for (let v = 0; v < 256; v++) {
+      let x = (v - inBlack) / span;
+      x = clamp(x, 0, 1);
+      x = Math.pow(x, invGamma);
+      lut[v] = Math.round(x * outSpan + outBlack);
+    }
+    return lut;
+  }
+
+  /**
+   * 曲线 LUT：控制点分段线性插值。
+   * @param {Array<[number,number]>} points 升序控制点 [[x,y],...]，x∈[0,255]
+   *   默认对角（恒等）。首尾会自动补齐到 (0, y0) / (255, yLast) 范围外保持平直。
+   * @returns {Uint8Array} 256 项查找表
+   */
+  function buildCurveLut(points) {
+    const pts = (points || []).map(([x, y]) => [
+      clamp(Math.round(x), 0, 255),
+      clamp(Math.round(y), 0, 255),
+    ]);
+    pts.sort((a, b) => a[0] - b[0]);
+    if (pts.length === 0) pts.push([0, 0], [255, 255]);
+    if (pts[0][0] > 0) pts.unshift([0, pts[0][1]]);
+    if (pts[pts.length - 1][0] < 255) pts.push([255, pts[pts.length - 1][1]]);
+
+    const lut = new Uint8Array(256);
+    let seg = 0;
+    for (let v = 0; v < 256; v++) {
+      while (seg < pts.length - 2 && v > pts[seg + 1][0]) seg++;
+      const [x0, y0] = pts[seg];
+      const [x1, y1] = pts[seg + 1];
+      const span = Math.max(1, x1 - x0);
+      const t = (v - x0) / span;
+      lut[v] = Math.round(y0 + (y1 - y0) * t);
+    }
+    return lut;
+  }
+
+  /**
+   * 应用 LUT 到图像。
+   * @param {{width,height,data}} src
+   * @param {Uint8Array} lut 256 项
+   * @param {'rgb'|'luma'|'r'|'g'|'b'} channel
+   *   rgb / luma：三通道联动——每个通道各自用 LUT 映射（保持色彩，PS 主曲线语义）
+   *   r/g/b：只调整该通道（通道级色阶，可逐通道去色偏）
+   * @returns {{width,height,data}} 新图像
+   */
+  function applyTone(src, lut, channel) {
+    const { width, height, data } = src;
+    const out = new Uint8ClampedArray(data.length);
+    const n = width * height;
+    const ch = channel === 'r' ? 0 : channel === 'g' ? 1 : channel === 'b' ? 2 : -1;
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      if (ch >= 0) {
+        // 单通道：只改目标通道
+        out[p] = data[p];
+        out[p + 1] = data[p + 1];
+        out[p + 2] = data[p + 2];
+        out[p + ch] = lut[data[p + ch]];
+        out[p + 3] = 255;
+      } else {
+        // 三通道联动：各通道独立查表，保持色彩（不再灰度化）
+        out[p] = lut[data[p]];
+        out[p + 1] = lut[data[p + 1]];
+        out[p + 2] = lut[data[p + 2]];
+        out[p + 3] = 255;
+      }
+    }
+    return { width, height, data: out };
+  }
+
+  const api = { clamp, luma, buildLevelsLut, buildCurveLut, applyTone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.Tone = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * curve-editor.js — PS 风格曲线编辑器
+ *
+ * - 256×256 逻辑坐标，绘制直方图背景 + 可拖拽控制点的平滑样条曲线
+ * - 控制点：点击曲线空白处添加、拖动调整、双击删除（端点保留）
+ * - 支持多通道独立曲线（rgb/r/g/b），切换通道即切换直方图与曲线
+ * - Catmull-Rom 样条插值生成 256 项 LUT
+ *
+ * 纯函数（catmullRomLut / histogram / curveYAt）可在 Node 中验证；
+ * CurveEditor.create() 为浏览器 UI 组件。
+ */
+(function (global) {
+  'use strict';
+
+  /* ================= 纯函数（Node 可测） ================= */
+
+  function clamp(x, lo, hi) {
+    return x < lo ? lo : (x > hi ? hi : x);
+  }
+
+  function lumaOf(r, g, b) {
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+
+  /**
+   * Catmull-Rom 样条 → 256 项 LUT。
+   * 对每个相邻控制点对做样条插值；端点用自身作虚拟邻居。
+   * @param {Array<[number,number]>} points 升序控制点 [[x,y],...]，x,y∈[0,255]
+   * @returns {Uint8Array} LUT[input]=output
+   */
+  function catmullRomLut(points) {
+    const pts = (points || [])
+      .map(([x, y]) => ({ x: clamp(Math.round(x), 0, 255), y: clamp(Math.round(y), 0, 255) }))
+      .sort((a, b) => a.x - b.x);
+
+    // 按 x 去重（保留最后一个），空输入用对角
+    const uniq = [];
+    for (const p of pts) {
+      if (uniq.length && uniq[uniq.length - 1].x === p.x) uniq[uniq.length - 1] = p;
+      else uniq.push(p);
+    }
+    if (uniq.length === 0) uniq.push({ x: 0, y: 0 }, { x: 255, y: 255 });
+    if (uniq[0].x > 0) uniq.unshift({ x: 0, y: uniq[0].y });
+    if (uniq[uniq.length - 1].x < 255) uniq.push({ x: 255, y: uniq[uniq.length - 1].y });
+
+    const lut = new Uint8Array(256);
+    const n = uniq.length;
+    for (let i = 0; i < n - 1; i++) {
+      // 端点用镜像虚拟邻居（标准 Catmull-Rom 端点条件），保证曲线经过端点
+      const p1 = uniq[i];
+      const p2 = uniq[i + 1];
+      const p0 = i === 0
+        ? { x: 2 * p1.x - p2.x, y: 2 * p1.y - p2.y }
+        : uniq[i - 1];
+      const p3 = i === n - 2
+        ? { x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y }
+        : uniq[i + 2];
+      const span = Math.max(1, p2.x - p1.x);
+      for (let x = p1.x; x <= p2.x; x++) {
+        const t = (x - p1.x) / span;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const y = 0.5 * (
+          2 * p1.y
+          + (-p0.y + p2.y) * t
+          + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2
+          + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+        );
+        lut[x] = clamp(Math.round(y), 0, 255);
+      }
+    }
+    return lut;
+  }
+
+  /** 曲线在 x 处的 y 值（分段线性近似，测试用） */
+  function curveYAt(points, x) {
+    const lut = catmullRomLut(points);
+    return lut[clamp(Math.round(x), 0, 255)];
+  }
+
+  /**
+   * 像素直方图。
+   * @param {{width,height,data}} img
+   * @param {'luma'|'r'|'g'|'b'} channel
+   * @returns {Uint32Array} 256 个桶的计数
+   */
+  function histogram(img, channel) {
+    const hist = new Uint32Array(256);
+    const data = img.data;
+    const n = img.width * img.height;
+    const ch = channel === 'r' ? 0 : channel === 'g' ? 1 : channel === 'b' ? 2 : -1;
+    for (let i = 0; i < n; i++) {
+      const p = i * 4;
+      const v = ch >= 0
+        ? data[p + ch]
+        : Math.round(lumaOf(data[p], data[p + 1], data[p + 2]));
+      hist[v]++;
+    }
+    return hist;
+  }
+
+  /* ================= UI 组件 ================= */
+
+  const DEFAULT_POINTS = [[0, 0], [255, 255]];
+
+  /**
+   * 创建曲线编辑器。
+   * @param {HTMLCanvasElement} canvas
+   * @param {{channels?:string[], onChange?:Function}} opts
+   *   onChange(lut, channel)：曲线变化时回调（lut 为当前通道 256 项 Uint8Array）
+   * @returns 编辑器实例
+   */
+  function create(canvas, opts) {
+    const o = opts || {};
+    const channels = o.channels || ['rgb', 'r', 'g', 'b'];
+    const onChange = o.onChange || (() => {});
+
+    const curves = {};      // channel -> points
+    const hists = {};       // channel -> Uint32Array（可能未设置）
+    let active = 'rgb';
+    let dragIdx = -1;
+    let hoverIdx = -1;
+
+    channels.forEach((c) => { curves[c] = DEFAULT_POINTS.map((p) => p.slice()); });
+
+    const ctx = canvas.getContext('2d');
+    const size = Math.min(canvas.width, canvas.height) || 512;
+    canvas.width = size;
+    canvas.height = size;
+    const PAD = 14;
+
+    /* ---------- 坐标 ---------- */
+    const toX = (x) => PAD + (x / 255) * (size - 2 * PAD);
+    const toY = (y) => size - PAD - (y / 255) * (size - 2 * PAD);
+    const fromX = (px) => clamp(Math.round(((px - PAD) / (size - 2 * PAD)) * 255), 0, 255);
+    const fromY = (py) => clamp(Math.round((1 - (py - PAD) / (size - 2 * PAD)) * 255), 0, 255);
+
+    /**
+     * 事件坐标（CSS 像素）→ Canvas 内禀像素。
+     * CSS 显示尺寸（getBoundingClientRect）与 canvas.width/height 存在缩放比例，
+     * 必须用 sx/sy 补偿，否则点选与拖拽位置错位、位移不成比例。
+     * @returns {{px:number, py:number}|null} 画布不可见（rect 尺寸为 0）时返回 null
+     */
+    function canvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const sx = canvas.width / rect.width;
+      const sy = canvas.height / rect.height;
+      return {
+        px: (e.clientX - rect.left) * sx,
+        py: (e.clientY - rect.top) * sy,
+      };
+    }
+
+    /* ---------- 绘制 ---------- */
+    // 颜色从主题 CSS 变量读取（亮/暗主题各一组），jsdom/无变量环境用 fallback
+    function themeVar(name, fallback) {
+      try {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function draw() {
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 背景
+      ctx.fillStyle = themeVar('--ce-bg', '#14161c');
+      ctx.fillRect(0, 0, w, h);
+
+      // 网格（16 格）
+      ctx.strokeStyle = themeVar('--ce-grid', 'rgba(255,255,255,.06)');
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 16; i++) {
+        const x = PAD + (i / 16) * (w - 2 * PAD);
+        ctx.beginPath(); ctx.moveTo(x, PAD); ctx.lineTo(x, h - PAD); ctx.stroke();
+        const y = PAD + (i / 16) * (h - 2 * PAD);
+        ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(w - PAD, y); ctx.stroke();
+      }
+
+      // 直方图
+      const hist = hists[active];
+      if (hist) {
+        let max = 1;
+        for (let i = 0; i < 256; i++) if (hist[i] > max) max = hist[i];
+        ctx.fillStyle = themeVar('--ce-hist', 'rgba(232,235,242,.55)');
+        const bw = (w - 2 * PAD) / 256;
+        const bh = h - 2 * PAD;
+        for (let i = 0; i < 256; i++) {
+          const hh = (hist[i] / max) * bh;
+          ctx.fillRect(toX(i), h - PAD - hh, Math.max(1, bw), hh);
+        }
+      }
+
+      // 对角参考线
+      ctx.strokeStyle = themeVar('--ce-diag', 'rgba(255,255,255,.18)');
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(255), toY(255)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 曲线
+      const lut = catmullRomLut(curves[active]);
+      const color = active === 'rgb'
+        ? themeVar('--ce-curve', '#e8ebf2')
+        : themeVar('--ce-' + active, '#5caaff');
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let x = 0; x <= 255; x++) {
+        const px = toX(x), py = toY(lut[x]);
+        if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 控制点
+      const pts = curves[active];
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        const px = toX(x), py = toY(y);
+        const isDrag = i === dragIdx;
+        const isHover = i === hoverIdx && dragIdx < 0;
+        ctx.beginPath();
+        ctx.arc(px, py, isDrag ? 7 : isHover ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isDrag ? '#ffffff' : themeVar('--ce-point', 'rgba(255,255,255,.65)');
+        ctx.stroke();
+      }
+    }
+
+    /* ---------- 数据 ---------- */
+    function notify() {
+      onChange(catmullRomLut(curves[active]), active);
+    }
+
+    /** 外部设直方图 */
+    function setHistogram(channel, hist) {
+      hists[channel] = hist;
+      if (channel === active) draw();
+    }
+
+    /** 外部设曲线（重置等） */
+    function setCurve(channel, points) {
+      curves[channel] = points.map((p) => [clamp(Math.round(p[0]), 0, 255), clamp(Math.round(p[1]), 0, 255)]);
+      if (channel === active) draw();
+    }
+
+    function getCurve(channel) { return curves[channel].map((p) => p.slice()); }
+
+    /** 取通道当前曲线的 LUT */
+    function getLut(channel) {
+      const c = channel || active;
+      return catmullRomLut(curves[c] || curves[active]);
+    }
+
+    function setActive(channel) {
+      if (!channels.includes(channel)) return;
+      active = channel;
+      dragIdx = -1;
+      draw();
+    }
+
+    function reset() {
+      channels.forEach((c) => { curves[c] = DEFAULT_POINTS.map((p) => p.slice()); });
+      dragIdx = -1;
+      draw();
+      notify();
+    }
+
+    /* ---------- 交互 ---------- */
+    function hitTest(px, py) {
+      const pts = curves[active];
+      for (let i = 0; i < pts.length; i++) {
+        const dx = toX(pts[i][0]) - px;
+        const dy = toY(pts[i][1]) - py;
+        if (dx * dx + dy * dy <= 100) return i;   // 10px 半径
+      }
+      return -1;
+    }
+
+    function addPoint(px, py) {
+      const x = fromX(px);
+      const pts = curves[active];
+      if (pts.length >= 32) return -1;
+      const y = curveYAt(pts, x);
+      // 在 x 排序位置插入
+      let idx = pts.length;
+      for (let i = 0; i < pts.length; i++) {
+        if (pts[i][0] > x) { idx = i; break; }
+      }
+      pts.splice(idx, 0, [x, y]);
+      return idx;
+    }
+
+    function onDown(e) {
+      const pos = canvasPos(e);
+      if (!pos) return;
+      const { px, py } = pos;
+      const idx = hitTest(px, py);
+      if (idx >= 0) {
+        dragIdx = idx;
+      } else {
+        dragIdx = addPoint(px, py);
+      }
+      if (dragIdx >= 0) {
+        e.preventDefault();
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      }
+      draw();
+      notify();
+    }
+
+    function onMove(e) {
+      const pos = canvasPos(e);
+      if (!pos) return;
+      const { px, py } = pos;
+
+      if (dragIdx >= 0) {
+        const pts = curves[active];
+        const x = fromX(px);
+        // x 限制在邻居之间（端点 x 固定）
+        const lo = dragIdx === 0 ? 0 : pts[dragIdx - 1][0] + 1;
+        const hi = dragIdx === pts.length - 1 ? 255 : pts[dragIdx + 1][0] - 1;
+        pts[dragIdx][0] = Math.max(lo, Math.min(hi, x));
+        pts[dragIdx][1] = fromY(py);
+        draw();
+        notify();
+      } else {
+        const h = hitTest(px, py);
+        if (h !== hoverIdx) { hoverIdx = h; draw(); }
+      }
+    }
+
+    function onUp() {
+      dragIdx = -1;
+      draw();
+      notify();
+    }
+
+    function onDblClick(e) {
+      const pos = canvasPos(e);
+      if (!pos) return;
+      const idx = hitTest(pos.px, pos.py);
+      const pts = curves[active];
+      if (idx > 0 && idx < pts.length - 1) {
+        pts.splice(idx, 1);
+        dragIdx = -1;
+        draw();
+        notify();
+      }
+    }
+
+    canvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      onDown({ clientX: t.clientX, clientY: t.clientY, preventDefault: () => e.preventDefault() });
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      onMove({ clientX: t.clientX, clientY: t.clientY });
+      e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchend', onUp);
+    canvas.addEventListener('dblclick', onDblClick);
+
+    draw();
+
+    return {
+      setHistogram, setCurve, getCurve, getLut, setActive, reset, destroy: undefined,
+    };
+  }
+
+  const api = { catmullRomLut, curveYAt, histogram, create, DEFAULT_POINTS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.CurveEditor = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/**
+ * app.js — 主控逻辑：图片加载、尺寸对齐、合成、背景预览、PNG 导出、显形
+ */
+(function () {
+  'use strict';
+
+  const MAX_SIDE = 1400;          // 大图限制，防卡顿
+  const $ = (sel) => document.querySelector(sel);
+
+  const state = {
+    w: null,      // { canvas, name } 表图
+    b: null,      // { canvas, name } 里图
+    out: null,    // { canvas, name } 合成结果
+    makeBg: [255, 255, 255],
+    reveal: null,        // { canvas, name } 待分离合成图
+    revealTable: null,   // 分离出的表图 canvas（可能已校正）
+    revealInner: null,   // 分离出的里图 canvas（可能已校正）
+    tableRaw: null,      // 分离表图的原始像素（校正基准）
+    innerRaw: null,      // 分离里图的原始像素（校正基准）
+    revealBg: [255, 255, 255],
+    busy: false,
+    tone: {
+      target: 'table',
+      mode: 'levels',
+      channel: 'luma',
+      visible: false,
+    },
+  };
+
+  const makeCtx = $('#makePreview').getContext('2d', { willReadFrequently: true });
+  const revealCtx = $('#revealPreview').getContext('2d', { willReadFrequently: true });
+  const revealTableCtx = $('#revealTable').getContext('2d', { willReadFrequently: true });
+  const revealInnerCtx = $('#revealInner').getContext('2d', { willReadFrequently: true });
+
+  /* ================= 工具 ================= */
+
+  function toast(msg, isError) {
+    let el = $('.toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.toggle('error', !!isError);
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return [255, 255, 255];
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+
+  function downloadCanvas(canvas, filename) {
+    canvas.toBlob((blob) => {
+      if (!blob) { toast('导出失败', true); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }, 'image/png');
+  }
+
+  /* ================= 图片加载 ================= */
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) { reject(new Error('请选择图片文件')); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { resolve({ img, url }); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片解码失败')); };
+      img.src = url;
+    });
+  }
+
+  /** HTMLImageElement → 限制边长的 canvas */
+  function imageToCanvas(img) {
+    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, w, h);
+    return canvas;
+  }
+
+  /** cover 缩放 + 居中裁剪到 tw×th */
+  function coverCrop(canvas, tw, th) {
+    const out = document.createElement('canvas');
+    out.width = tw;
+    out.height = th;
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+    const scale = Math.max(tw / canvas.width, th / canvas.height);
+    const sw = canvas.width * scale;
+    const sh = canvas.height * scale;
+    ctx.drawImage(canvas, (tw - sw) / 2, (th - sh) / 2, sw, sh);
+    return out;
+  }
+
+  /* ================= 上传区绑定 ================= */
+
+  function bindDropzone(role, onLoaded) {
+    const dz = document.querySelector(`.dropzone[data-role="${role}"]`);
+    const input = dz.querySelector('input[type="file"]');
+    const preview = dz.querySelector('.dz-preview');
+
+    const setFile = async (file) => {
+      try {
+        const { img, url } = await loadImageFile(file);
+        const canvas = imageToCanvas(img);
+        onLoaded({ canvas, name: file.name.replace(/\.[^.]+$/, '') || 'image', url });
+        preview.src = url;
+        preview.hidden = false;
+        dz.classList.add('has-img');
+      } catch (e) {
+        toast(e.message, true);
+      }
+    };
+
+    // dropzone 为 <label>，点击由原生行为触发 input，避免重复弹窗
+    input.addEventListener('change', () => { if (input.files[0]) setFile(input.files[0]); input.value = ''; });
+
+    ['dragenter', 'dragover'].forEach((ev) =>
+      dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach((ev) =>
+      dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('dragover'); }));
+    dz.addEventListener('drop', (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files[0];
+      if (file) setFile(file);
+    });
+  }
+
+  /* ================= 参数 ================= */
+
+  function readParams() {
+    return {
+      mode: $('#mode').value,
+      wlight: $('#wlight').value / 100,
+      blight: $('#blight').value / 100,
+      wcolor: $('#wcolor').value / 100,
+      bcolor: $('#bcolor').value / 100,
+      checkerboard: $('#checker').checked,
+    };
+  }
+
+  function syncParamOutputs() {
+    const pct = (id) => {
+      const out = document.querySelector(`output[for="${id}"]`);
+      if (out) out.textContent = $('#' + id).value + '%';
+    };
+    pct('wlight');
+    pct('blight');
+    pct('wcolor');
+    pct('bcolor');
+    const isColor = $('#mode').value === 'color';
+    $('#wcolor-field').style.display = isColor ? '' : 'none';
+    $('#bcolor-field').style.display = isColor ? '' : 'none';
+  }
+
+  /* ================= 合成 ================= */
+
+  let genTimer = null;
+  function scheduleGenerate() {
+    clearTimeout(genTimer);
+    genTimer = setTimeout(generate, 80);
+  }
+
+  function generate() {
+    if (!state.w || !state.b) { renderMakeHint(); return; }
+    if (state.busy) return;
+    state.busy = true;
+
+    const params = readParams();
+    const tw = Math.min(state.w.canvas.width, state.b.canvas.width);
+    const th = Math.min(state.w.canvas.height, state.b.canvas.height);
+
+    const wCanvas = coverCrop(state.w.canvas, tw, th);
+    const bCanvas = coverCrop(state.b.canvas, tw, th);
+    const wData = wCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, tw, th);
+    const bData = bCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, tw, th);
+
+    const outData = params.mode === 'grey'
+      ? Mirage.encodeGrey(wData, bData, params)
+      : Prism.encodeColor(wData, bData, params);
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = tw;
+    outCanvas.height = th;
+    outCanvas.getContext('2d').putImageData(new ImageData(outData.data, tw, th), 0, 0);
+
+    state.out = { canvas: outCanvas, name: `${params.mode === 'grey' ? 'mirage' : 'prism'}-tank-${tw}x${th}` };
+    state.busy = false;
+
+    renderMakePreview();
+    $('#download').disabled = false;
+    $('#downloadBg').disabled = false;
+  }
+
+  function renderMakeHint() {
+    const hint = $('#makeHint');
+    if (!state.w || !state.b) {
+      hint.textContent = '上传两张图后自动生成';
+      hint.style.display = '';
+      $('#makePreview').width = 480;
+      $('#makePreview').height = 480;
+      makeCtx.clearRect(0, 0, 480, 480);
+      $('#download').disabled = true;
+      $('#downloadBg').disabled = true;
+    }
+  }
+
+  /* ================= 预览渲染 ================= */
+
+  function renderWithBg(previewCtx, canvas, bg, fallbackSize) {
+    previewCtx.canvas.width = canvas ? canvas.width : (fallbackSize || 480);
+    previewCtx.canvas.height = canvas ? canvas.height : (fallbackSize || 480);
+    const w = previewCtx.canvas.width, h = previewCtx.canvas.height;
+    previewCtx.fillStyle = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
+    previewCtx.fillRect(0, 0, w, h);
+    if (canvas) previewCtx.drawImage(canvas, 0, 0);
+  }
+
+  function renderMakePreview() {
+    if (!state.out) { renderMakeHint(); return; }
+    renderWithBg(makeCtx, state.out.canvas, state.makeBg);
+    $('#makeHint').style.display = 'none';
+  }
+
+  function renderReveal() {
+    const canvas = state.reveal ? state.reveal.canvas : null;
+    renderWithBg(revealCtx, canvas, state.revealBg, 480);
+    const hint = $('#revealHint');
+    if (!canvas) {
+      hint.textContent = '尚未载入图片';
+      hint.style.display = '';
+      $('#revealDownload').disabled = true;
+    } else {
+      hint.style.display = 'none';
+      $('#revealDownload').disabled = false;
+    }
+  }
+
+  /* ================= 显形：分离两张图 ================= */
+
+  function doSeparate() {
+    if (!state.reveal) return;
+    const canvas = state.reveal.canvas;
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, w, h);
+
+    // 检测是否带 alpha（普通不透明图分离无意义）
+    let hasAlpha = false;
+    for (let i = 3; i < data.data.length; i += 4) {
+      if (data.data[i] < 255) { hasAlpha = true; break; }
+    }
+    if (!hasAlpha) {
+      toast('这张图没有 alpha 通道，不是幻影坦克 / 光棱坦克合成图', true);
+    }
+
+    const { table, inner } = Mirage.separate(data);
+    state.tableRaw = table;
+    state.innerRaw = inner;
+    state.revealTable = dataToCanvas(table);
+    state.revealInner = dataToCanvas(inner);
+
+    renderWithBg(revealTableCtx, state.revealTable, [255, 255, 255], 480);
+    $('#revealTableHint').style.display = 'none';
+    renderWithBg(revealInnerCtx, state.revealInner, [255, 255, 255], 480);
+    $('#revealInnerHint').style.display = 'none';
+    $('#dlTable').disabled = false;
+    $('#dlInner').disabled = false;
+    $('#toneToggle').disabled = false;
+    toneResetAll();
+    toneRefreshHistogram();
+  }
+
+  function dataToCanvas(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    c.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+    return c;
+  }
+
+  function resetSeparate() {
+    state.revealTable = null;
+    state.revealInner = null;
+    state.tableRaw = null;
+    state.innerRaw = null;
+    ['revealTable', 'revealInner'].forEach((id) => {
+      const c = $('#' + id);
+      c.width = 480; c.height = 480;
+      c.getContext('2d').clearRect(0, 0, 480, 480);
+    });
+    $('#revealTableHint').textContent = '尚未分离';
+    $('#revealTableHint').style.display = '';
+    $('#revealInnerHint').textContent = '尚未分离';
+    $('#revealInnerHint').style.display = '';
+    $('#dlTable').disabled = true;
+    $('#dlInner').disabled = true;
+    // 校正状态重置
+    state.tone = { target: 'table', mode: 'levels', channel: 'rgb', visible: false };
+    $('#toneToggle').disabled = true;
+    toneSetPanel(false);
+    $('#toneLevels').hidden = false;
+    $('#toneCurves').hidden = true;
+    document.querySelectorAll('.tm-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mode === 'levels');
+    });
+    document.querySelectorAll('.ch-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.channel === 'rgb');
+    });
+    document.querySelectorAll('input[name="toneTarget"]').forEach((r) => {
+      r.checked = r.value === 'table';
+    });
+    toneResetAll();
+  }
+
+  function downloadSplit(which, tag) {
+    const c = which === 'table' ? state.revealTable : state.revealInner;
+    if (!c) return;
+    downloadCanvas(c, `${state.reveal ? state.reveal.name : 'revealed'}-${tag}.png`);
+    toast(`已导出${tag === 'table' ? '表图' : '里图'}`);
+  }
+
+  /* ================= 校正（色阶 / 曲线） ================= */
+
+  let editor = null;
+
+  const TONE_LEVELS_DEFAULT = { inBlack: 0, inWhite: 255, gamma: 1 };
+
+  function toneApply() {
+    const raw = state.tone.target === 'table' ? state.tableRaw : state.innerRaw;
+    if (!raw) return;
+    let lut;
+    if (state.tone.mode === 'levels') {
+      lut = Tone.buildLevelsLut({
+        inBlack: +$('#lvInBlack').value,
+        inWhite: +$('#lvInWhite').value,
+        gamma: +$('#lvGamma').value / 100,
+      });
+    } else if (editor) {
+      lut = editor.getLut(state.tone.channel);
+    } else {
+      return;
+    }
+    const adjusted = Tone.applyTone(raw, lut, state.tone.channel);
+    const canvas = dataToCanvas(adjusted);
+    if (state.tone.target === 'table') {
+      state.revealTable = canvas;
+      renderWithBg(revealTableCtx, canvas, [255, 255, 255], 480);
+    } else {
+      state.revealInner = canvas;
+      renderWithBg(revealInnerCtx, canvas, [255, 255, 255], 480);
+    }
+    toneRenderFloat();
+  }
+
+  /** 按当前校正目标重建曲线编辑器直方图 */
+  function toneRefreshHistogram() {
+    if (!editor) return;
+    const raw = state.tone.target === 'table' ? state.tableRaw : state.innerRaw;
+    if (!raw) return;
+    ['rgb', 'r', 'g', 'b'].forEach((ch) => {
+      editor.setHistogram(ch, CurveEditor.histogram(raw, ch));
+    });
+  }
+
+  function toneSyncOutputs() {
+    const pct = (id) => {
+      const out = document.querySelector(`output[for="${id}"]`);
+      if (out) out.textContent = $('#' + id).value;
+    };
+    pct('lvInBlack');
+    pct('lvInWhite');
+    const g = document.querySelector('output[for="lvGamma"]');
+    if (g) g.textContent = ($('#lvGamma').value / 100).toFixed(2);
+  }
+
+  function toneResetAll() {
+    const d = TONE_LEVELS_DEFAULT;
+    $('#lvInBlack').value = d.inBlack;
+    $('#lvInWhite').value = d.inWhite;
+    $('#lvGamma').value = Math.round(d.gamma * 100);
+    toneSyncOutputs();
+    if (editor) editor.reset();
+    toneApply();
+  }
+
+  /** 校正浮窗：实时显示正在调整的图（按原始比例）；有分离图即显示，与面板展开状态解耦 */
+  function toneRenderFloat() {
+    const fc = $('#toneFloatCanvas');
+    if (!fc) return;
+    const src = state.tone.target === 'table' ? state.revealTable : state.revealInner;
+    const wrap = fc.parentElement;
+    if (src) {
+      fc.width = src.width;
+      fc.height = src.height;
+      fc.getContext('2d').drawImage(src, 0, 0);
+      $('#toneFloatTag').textContent = state.tone.target === 'table' ? '表图（调整中）' : '里图（调整中）';
+      wrap.hidden = false;
+    } else {
+      wrap.hidden = true;
+    }
+  }
+
+  function toneSetPanel(visible) {
+    state.tone.visible = visible;
+    $('#tonePanel').hidden = !visible;
+    $('#toneToggle').textContent = visible ? '收起校正' : '校正（色阶 / 曲线）';
+    if (visible && state.tone.mode === 'curves') {
+      setTimeout(() => editor && editor.setActive(state.tone.channel), 0);
+    }
+    toneRenderFloat();
+  }
+
+  /* ================= 背景切换 ================= */
+
+  function bindBgSwitch(containerId, customId, setter) {
+    const box = $(containerId);
+    const custom = $(customId);
+    box.querySelectorAll('.bg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        box.querySelectorAll('.bg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        setter(hexToRgb(btn.dataset.bg));
+      });
+    });
+    custom.addEventListener('input', () => {
+      box.querySelectorAll('.bg-btn').forEach((b) => b.classList.remove('active'));
+      setter(hexToRgb(custom.value));
+    });
+  }
+
+  /* ================= 下载 ================= */
+
+  function downloadOut() {
+    if (!state.out) return;
+    downloadCanvas(state.out.canvas, `${state.out.name}.png`);
+    toast('已导出合成 PNG（含透明通道）');
+  }
+
+  function downloadBgBlend() {
+    if (!state.out) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = state.out.canvas.width;
+    canvas.height = state.out.canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = `rgb(${state.makeBg[0]},${state.makeBg[1]},${state.makeBg[2]})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(state.out.canvas, 0, 0);
+    downloadCanvas(canvas, `${state.out.name}-bg-${state.makeBg.map((c) => c.toString(16).padStart(2, '0')).join('')}.png`);
+  }
+
+  function downloadReveal() {
+    if (!state.reveal) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = state.reveal.canvas.width;
+    canvas.height = state.reveal.canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = `rgb(${state.revealBg[0]},${state.revealBg[1]},${state.revealBg[2]})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(state.reveal.canvas, 0, 0);
+    downloadCanvas(canvas, `revealed-bg-${state.revealBg.map((c) => c.toString(16).padStart(2, '0')).join('')}.png`);
+    toast('已导出显形结果');
+  }
+
+  /* ================= 主题切换 ================= */
+
+  function initTheme() {
+    const btn = $('#themeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      const next = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('tank-factory-theme', next); } catch (e) { /* 隐私模式等 */ }
+      // 曲线编辑器颜色随主题重绘
+      if (editor) editor.setActive(state.tone.channel);
+    });
+  }
+
+  /* ================= 初始化 ================= */
+
+  function init() {
+    // Tab 切换
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((t) => {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `tab-${tab.dataset.tab}`);
+        });
+      });
+    });
+
+    // 上传
+    bindDropzone('w', (img) => { state.w = img; scheduleGenerate(); });
+    bindDropzone('b', (img) => { state.b = img; scheduleGenerate(); });
+    bindDropzone('reveal', (img) => {
+      state.reveal = img;
+      resetSeparate();
+      doSeparate();
+      renderReveal();
+    });
+
+    // 参数联动
+    ['mode', 'wlight', 'blight', 'wcolor', 'bcolor', 'checker'].forEach((id) => {
+      const el = $('#' + id);
+      el.addEventListener('input', () => { syncParamOutputs(); scheduleGenerate(); });
+      el.addEventListener('change', () => { syncParamOutputs(); scheduleGenerate(); });
+    });
+    syncParamOutputs();
+
+    // 背景切换
+    bindBgSwitch('#makeBg', '#makeCustomBg', (bg) => { state.makeBg = bg; renderMakePreview(); });
+    bindBgSwitch('#revealBg', '#revealCustomBg', (bg) => { state.revealBg = bg; renderReveal(); });
+
+    // 交换
+    $('#swap').addEventListener('click', () => {
+      const w = state.w, b = state.b;
+      if (!w && !b) { toast('请先上传图片'); return; }
+      state.w = b;
+      state.b = w;
+      ['w', 'b'].forEach((role) => {
+        const dz = document.querySelector(`.dropzone[data-role="${role}"]`);
+        const prev = dz.querySelector('.dz-preview');
+        const img = state[role];
+        if (img && img.url) { prev.src = img.url; prev.hidden = false; dz.classList.add('has-img'); }
+        else { prev.hidden = true; dz.classList.remove('has-img'); }
+      });
+      scheduleGenerate();
+    });
+
+    // 下载
+    $('#download').addEventListener('click', downloadOut);
+    $('#downloadBg').addEventListener('click', downloadBgBlend);
+    $('#revealDownload').addEventListener('click', downloadReveal);
+    $('#dlTable').addEventListener('click', () => downloadSplit('table', 'table'));
+    $('#dlInner').addEventListener('click', () => downloadSplit('inner', 'inner'));
+
+    // 校正面板
+    $('#toneToggle').addEventListener('click', () => toneSetPanel(!state.tone.visible));
+    document.querySelectorAll('input[name="toneTarget"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        state.tone.target = r.value;
+        toneRefreshHistogram();
+        toneApply();
+      });
+    });
+    document.querySelectorAll('.tm-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tm-btn').forEach((x) => x.classList.toggle('active', x === b));
+        state.tone.mode = b.dataset.mode;
+        $('#toneLevels').hidden = state.tone.mode !== 'levels';
+        $('#toneCurves').hidden = state.tone.mode !== 'curves';
+        toneApply();
+      });
+    });
+    document.querySelectorAll('.ch-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.ch-btn').forEach((x) => x.classList.toggle('active', x === b));
+        state.tone.channel = b.dataset.channel;
+        if (editor) editor.setActive(state.tone.channel);
+        toneApply();
+      });
+    });
+    ['lvInBlack', 'lvInWhite', 'lvGamma'].forEach((id) => {
+      const el = $('#' + id);
+      el.addEventListener('input', () => { toneSyncOutputs(); toneApply(); });
+    });
+    $('#toneReset').addEventListener('click', toneResetAll);
+    // 曲线编辑器组件
+    editor = CurveEditor.create($('#curveEditor'), {
+      channels: ['rgb', 'r', 'g', 'b'],
+      onChange: () => {
+        if (state.tone.mode === 'curves') toneApply();
+      },
+    });
+
+    // 主题切换
+    initTheme();
+
+    renderMakeHint();
+    renderReveal();
+    resetSeparate();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
